@@ -12,4 +12,4 @@ Dojo is a small, but powerful software to manage your day.
 
 **Development**
 
-LLM: Claude Sonnet 5.5
+- LLM: Claude Sonnet 5.5
