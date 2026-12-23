@@ -1,3 +1,5 @@
+![](images/image.png)
+
 **Description**
 
 Dojo is a small, but powerful software to manage your day. 
