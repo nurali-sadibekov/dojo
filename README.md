@@ -7,7 +7,7 @@ Dojo is a small, but powerful software to manage your day.
 - Calendar 
 - Goals 
 - Books 
-- Diary
+- Notes
 - Finance   
 
 **Development**

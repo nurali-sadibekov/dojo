@@ -1,4 +1,5 @@
 #include "calendar.h"
+#include "colors.h"
 #include "dates.h"
 #include "storage.h"
 #include "util.h"
@@ -9,7 +10,9 @@
 
 namespace {
 
-const int CELL_WIDTH = 21;
+const int CELL_WIDTH = 20;
+const int COLUMNS = 4;
+const int ROWS = 12 / COLUMNS;
 const int BLOCK_LINES = 8;
 
 const char PURPLE = '\x01';
@@ -71,15 +74,25 @@ std::vector<std::string> monthBlock(int year, int month, int todayYear, int toda
     return lines;
 }
 
+void showGoals(const std::string& year) {
+    bool any = false;
+    for (const Item& it : items) {
+        if (it.type != 'G' || it.key != year) continue;
+        std::cout << '[' << (it.done ? 'x' : ' ') << "] " << it.text << "\n";
+        any = true;
+    }
+    if (any) std::cout << "\n";
+}
+
 std::string colorize(const std::string& s) {
     std::string out;
     for (char c : s) {
         switch (c) {
-            case PURPLE: out += "\x1b[1;35m"; break;
-            case RED: out += "\x1b[31m"; break;
-            case GREEN: out += "\x1b[32m"; break;
-            case YELLOW: out += "\x1b[33m"; break;
-            case RESET: out += "\x1b[0m"; break;
+            case PURPLE: out += color::PURPLE; break;
+            case RED: out += color::RED; break;
+            case GREEN: out += color::GREEN; break;
+            case YELLOW: out += color::YELLOW; break;
+            case RESET: out += color::RESET; break;
             default: out += c;
         }
     }
@@ -94,18 +107,19 @@ void showYear(int year) {
 
     clearScreen();
     std::string title = std::to_string(year);
-    std::cout << (year == ty ? purple(title) : title) << "\n\n";
-    for (int row = 0; row < 4; row++) {
-        std::vector<std::string> block[3];
-        for (int col = 0; col < 3; col++) block[col] = monthBlock(year, row * 3 + col + 1, ty, tm, td);
+    std::cout << title << "\n\n";
+    showGoals(title);
+    for (int row = 0; row < ROWS; row++) {
+        std::vector<std::string> block[COLUMNS];
+        for (int col = 0; col < COLUMNS; col++)
+            block[col] = monthBlock(year, row * COLUMNS + col + 1, ty, tm, td);
 
-        int lines = BLOCK_LINES;
-        if (row == 3)
-            while (lines > 2 && trim(block[0][lines - 1] + block[1][lines - 1] + block[2][lines - 1]).empty()) lines--;
+        std::vector<std::string> joined(BLOCK_LINES);
+        for (int i = 0; i < BLOCK_LINES; i++)
+            for (int col = 0; col < COLUMNS; col++) joined[i] += (col ? "  " : "") + block[col][i];
+        while (!joined.empty() && trim(joined.back()).empty()) joined.pop_back();
 
-        for (int i = 0; i < lines; i++)
-            std::cout << colorize(block[0][i] + "  " + block[1][i] + "  " + block[2][i]) << "\n";
-        if (row < 3) std::cout << "\n";
+        for (const std::string& line : joined) std::cout << colorize(line) << "\n";
+        if (row < ROWS - 1) std::cout << "\n";
     }
-    std::cout << "\nh = help\n";
 }

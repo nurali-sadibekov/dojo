@@ -36,7 +36,7 @@ void showHelp() {
     waitForEnter();
 }
 
-void show(const std::string& title, bool highlight, const std::vector<size_t>& indexes) {
+void show(const std::string& title, const std::vector<size_t>& indexes) {
     double income = 0, outcome = 0;
     for (size_t i : indexes) {
         double amount = signedAmount(items[i]);
@@ -44,12 +44,11 @@ void show(const std::string& title, bool highlight, const std::vector<size_t>& i
     }
 
     clearScreen();
-    std::cout << (highlight ? purple(title) : title) << "\n\n";
+    std::cout << title << "\n\n";
     std::cout << "Income:  " << format(income) << "\nOutcome: " << format(outcome) << "\nTotal:   "
               << format(income - outcome) << "\n\n";
     if (indexes.empty()) std::cout << "(empty)\n";
     for (size_t n = 0; n < indexes.size(); n++) std::cout << n + 1 << ". " << items[indexes[n]].text << "\n";
-    std::cout << "\nh = help\n";
 }
 
 void add(const std::string& key, bool income, const std::string& arg) {
@@ -68,11 +67,11 @@ void add(const std::string& key, bool income, const std::string& arg) {
 
 }
 
-void manageFinance(const std::string& key, const std::string& title, bool highlight) {
+void manageFinance(const std::string& key, const std::string& title) {
     std::string input;
     for (;;) {
         std::vector<size_t> indexes = entriesOf(key);
-        show(title, highlight, indexes);
+        show(title, indexes);
         if (!readLine(input)) return;
         if (input.empty()) continue;
 
